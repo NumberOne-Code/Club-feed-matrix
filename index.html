@@ -24,9 +24,6 @@
     .note-shadow {
       box-shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.45);
     }
-    .pulse-ring {
-      box-shadow: 0 0 0 3px var(--primary);
-    }
   </style>
 </head>
 <body class="dark-page bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 sm:p-6 min-h-screen">
@@ -37,7 +34,7 @@
       <div class="space-y-1">
         <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Public Clubs Feed &amp; Repost Behavior</h1>
         <p class="text-sm text-[var(--muted-foreground)]">
-          Left shows each user's joined clubs; each sticky note shows the post card &amp; CTA (<strong>Visit Club</strong> if member, <strong>Join</strong> if not) appearing in that user's feed.
+          See how regular club posts and reposts look across different users' feeds (<strong>Visit Club</strong> if member, <strong>+ Join</strong> if not).
         </p>
       </div>
       <div class="flex flex-wrap gap-2 text-xs">
@@ -47,7 +44,7 @@
         </span>
         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)]">
           <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-          <strong>Join</strong> = viewer is NONE (not joined)
+          <strong>+ Join</strong> = viewer is NOT a member
         </span>
       </div>
     </header>
@@ -55,7 +52,7 @@
     <!-- Scenario Switcher -->
     <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Select View / Repost Flow</span>
+        <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Choose Scenario</span>
         <span id="scenarioSummaryBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--accent)] text-[var(--foreground)] font-medium"></span>
       </div>
 
@@ -64,32 +61,48 @@
           1. Base Matrix (Regular Post View)
         </button>
         <button data-mode="non_member_repost" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer">
-          2. Repost from Non-Member Club (User A reposts Engineering → NO1 Club)
+          2. Repost Demo: From Non-Member Club
         </button>
         <button data-mode="member_repost" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer">
-          3. Repost from Member Club (User B reposts Samagra → NO1 Club)
+          3. Repost Demo: From Joined Club
         </button>
         <button data-mode="sandbox" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer">
-          4. Interactive Repost Sandbox
+          4. Try Custom Repost
         </button>
       </div>
 
-      <!-- Interactive Controls (shown cleanly for Scenario 2/3 summary or Sandbox) -->
+      <!-- Regular Post Controls (Mode 1) -->
+      <div id="overviewControls" class="pt-3 border-t border-[var(--card-border)] grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <label class="flex flex-col gap-1">
+          <span class="font-medium text-[var(--muted-foreground)]">1. Who Creates the Post? (Author)</span>
+          <select id="selPostAuthor" class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-[var(--foreground)]"></select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-medium text-[var(--muted-foreground)]">2. Target Club</span>
+          <select id="selPostClub" class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-[var(--foreground)]"></select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-medium text-[var(--muted-foreground)]">3. Inspect Feed As Viewer (Self / Others)</span>
+          <select id="selOverviewViewer" class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-[var(--foreground)]"></select>
+        </label>
+      </div>
+
+      <!-- Custom Repost Simulator Controls (Mode 4) -->
       <div id="sandboxControls" class="hidden pt-3 border-t border-[var(--card-border)] grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
         <label class="flex flex-col gap-1">
-          <span class="font-medium text-[var(--muted-foreground)]">Reposter (logged-in actor)</span>
+          <span class="font-medium text-[var(--muted-foreground)]">Who is Reposting?</span>
           <select id="selReposter" class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-[var(--foreground)]"></select>
         </label>
         <label class="flex flex-col gap-1">
-          <span class="font-medium text-[var(--muted-foreground)]">Original Post's Club (Source)</span>
+          <span class="font-medium text-[var(--muted-foreground)]">Original Post's Club</span>
           <select id="selSourceClub" class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-[var(--foreground)]"></select>
         </label>
         <label class="flex flex-col gap-1">
-          <span class="font-medium text-[var(--muted-foreground)]">Target Club (communityId)</span>
+          <span class="font-medium text-[var(--muted-foreground)]">Repost Into Which Club?</span>
           <select id="selTargetClub" class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-[var(--foreground)]"></select>
         </label>
         <label class="flex flex-col gap-1">
-          <span class="font-medium text-[var(--muted-foreground)]">Inspect Feed As Viewer</span>
+          <span class="font-medium text-[var(--muted-foreground)]">Detailed Matrix Viewer</span>
           <select id="selViewer" class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-[var(--foreground)]"></select>
         </label>
       </div>
@@ -98,120 +111,165 @@
       <div id="scenarioBanner" class="text-xs sm:text-sm rounded-lg p-3 bg-[var(--background)] border border-[var(--card-border)] leading-relaxed"></div>
     </section>
 
-    <!-- Side-by-Side Workspace: Left Club Matrix + Right Single Post UI Preview -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-      <!-- Left: Main Chart Matrix (matches uploaded layout) -->
-      <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 overflow-x-auto">
-        <div class="min-w-[680px]">
-          <!-- Top Clubs Header -->
-          <div class="grid grid-cols-[230px_repeat(4,minmax(100px,1fr))] gap-2.5 items-end pb-3 border-b border-[var(--card-border)]">
-            <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
-              Clubs Members (User &amp; Joined Groups)
-            </div>
-            <div class="col-span-4 space-y-2">
-              <div class="text-center text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
-                Public Clubs (Top-level PUBLIC clubs — posts visible in Home Feed)
-              </div>
-              <div id="clubHeaders" class="grid grid-cols-4 gap-2.5"></div>
-            </div>
-          </div>
-
-          <!-- Matrix Rows -->
-          <div id="matrixRows" class="divide-y divide-[var(--card-border)]"></div>
-        </div>
-      </div>
-
-      <!-- Right: Sticky Live Single Post UI Preview -->
-      <div class="lg:col-span-4 lg:sticky lg:top-4 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-        <div class="space-y-1">
-          <h2 class="text-sm font-bold">Single Post UI Preview</h2>
-          <p class="text-[11px] text-[var(--muted-foreground)]">
-            Click any pin or user on the left to see the live card UI update immediately.
-          </p>
+    <!-- Manager-Friendly Repost Storyboard (Shown first in Modes 2, 3, 4) -->
+    <section id="managerRepostSection" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-bold">How This Repost Works (Simple Summary)</h2>
+          <span id="managerRulePill" class="text-xs px-2.5 py-1 rounded-full font-semibold"></span>
         </div>
 
-        <div class="flex flex-wrap items-center gap-1.5 text-xs">
-          <span class="text-[var(--muted-foreground)]">Viewing as:</span>
-          <div id="viewerQuickPills" class="flex flex-wrap gap-1"></div>
-        </div>
-
-        <!-- Rendered Mobile Single-Post UI Mockup -->
-        <div id="feedCardPreview" class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-2.5"></div>
-      </div>
-    </section>
-
-    <!-- Repost Flow & Per-User Feed Comparison -->
-    <section id="repostDemoSection" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <!-- Left: How This Post/Repost Works + Flow Visual -->
-      <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
-        <div class="flex items-center justify-between gap-2">
-          <h2 id="flowSectionTitle" class="text-sm font-bold">How This Flows (Storage vs Display)</h2>
-          <span id="membershipRelationBadge" class="text-xs px-2 py-0.5 rounded-full font-semibold"></span>
-        </div>
-
-        <div id="flowSteps" class="space-y-2.5 text-xs"></div>
+        <div id="managerStoryCards" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
 
         <div class="pt-2 border-t border-[var(--card-border)] space-y-2">
-          <div id="clubFeedPresenceLabel" class="text-xs font-semibold text-[var(--muted-foreground)]">Which club feeds contain this post?</div>
-          <div id="clubFeedPresence" class="flex flex-wrap gap-2 text-xs"></div>
+          <div class="text-xs font-semibold text-[var(--muted-foreground)]">Where does this reposted post show up?</div>
+          <div id="managerFeedLocations" class="flex flex-wrap gap-2 text-xs"></div>
         </div>
       </div>
 
-      <!-- Right: Quick All-Users Comparison Table -->
-      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold">Per-User Feed Output Comparison</h2>
-          <span class="text-xs text-[var(--muted-foreground)]">Click any row to switch viewer</span>
+      <!-- Side-by-Side Real Phone Cards -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="space-y-0.5">
+          <h2 class="text-sm sm:text-base font-bold">What Users Actually See On Their Phone (Side-by-Side)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Two simple rules: (1) The top header always shows the <strong>original club</strong>. (2) Only the reposter sees <strong>"reposted by you"</strong>; everyone else sees the reposter's name.
+          </p>
         </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs border-collapse">
-            <thead>
-              <tr class="border-b border-[var(--card-border)] text-left text-[var(--muted-foreground)]">
-                <th class="py-1.5 pr-2">Viewer</th>
-                <th class="py-1.5 pr-2">repostedBy.fullName</th>
-                <th class="py-1.5 pr-2">Header Club</th>
-                <th class="py-1.5 pr-2">viewer.state</th>
-                <th class="py-1.5">Top-Right UI</th>
-              </tr>
-            </thead>
-            <tbody id="viewerComparisonBody" class="divide-y divide-[var(--card-border)]"></tbody>
-          </table>
-        </div>
+        <div id="managerPhoneCards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
       </div>
     </section>
 
-    <!-- API Payloads -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold">Exact API Request &amp; Feed V2 Response</h2>
-        <span class="text-xs text-[var(--muted-foreground)]">Updates live with your selected scenario</span>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+    <!-- Expandable Toggle for Detailed Matrix when in Repost Mode -->
+    <div id="matrixToggleBar" class="hidden">
+      <button
+        id="toggleMatrixBtn"
+        type="button"
+        class="w-full flex items-center justify-between px-4 py-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--accent)] text-xs font-semibold transition cursor-pointer"
+      >
+        <span>Show Detailed 5×4 Club Matrix, Flow Breakdown &amp; Per-User Table</span>
+        <span id="toggleMatrixChevron" class="text-[var(--muted-foreground)]">▼ Expand</span>
+      </button>
+    </div>
+
+    <!-- Matrix & Detailed Breakdown Wrapper -->
+    <div id="matrixAndFlowWrapper" class="space-y-5">
+      <!-- Side-by-Side Workspace: Left Club Matrix + Right Single Post UI Preview -->
+      <section id="matrixSection" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Left: Main Chart Matrix -->
+        <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 overflow-x-auto">
+          <div class="min-w-[680px]">
+            <!-- Top Clubs Header -->
+            <div class="grid grid-cols-[230px_repeat(4,minmax(100px,1fr))] gap-2.5 items-end pb-3 border-b border-[var(--card-border)]">
+              <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
+                Clubs Members (User &amp; Joined Groups)
+              </div>
+              <div class="col-span-4 space-y-2">
+                <div class="text-center text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
+                  Public Clubs (Top-level PUBLIC clubs — posts visible in Home Feed)
+                </div>
+                <div id="clubHeaders" class="grid grid-cols-4 gap-2.5"></div>
+              </div>
+            </div>
+
+            <!-- Matrix Rows -->
+            <div id="matrixRows" class="divide-y divide-[var(--card-border)]"></div>
+          </div>
+        </div>
+
+        <!-- Right: Sticky Live Single Post UI Preview -->
+        <div class="lg:col-span-4 lg:sticky lg:top-4 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="space-y-1">
+            <h2 class="text-sm font-bold">Single Post UI Preview</h2>
+            <p class="text-[11px] text-[var(--muted-foreground)]">
+              Click any pin on the left to test posting, or switch viewers below to inspect Self vs Others.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="text-[var(--muted-foreground)]">Viewing as:</span>
+            <div id="viewerQuickPills" class="flex flex-wrap gap-1"></div>
+          </div>
+
+          <!-- Rendered Mobile Single-Post UI Mockup -->
+          <div id="feedCardPreview" class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- Flow & Per-User Feed Comparison -->
+      <section id="repostDemoSection" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 id="flowSectionTitle" class="text-sm font-bold">How This Flows</h2>
+            <span id="membershipRelationBadge" class="text-xs px-2 py-0.5 rounded-full font-semibold"></span>
+          </div>
+
+          <div id="flowSteps" class="space-y-2.5 text-xs"></div>
+
+          <div class="pt-2 border-t border-[var(--card-border)] space-y-2">
+            <div id="clubFeedPresenceLabel" class="text-xs font-semibold text-[var(--muted-foreground)]">Which club feeds contain this post?</div>
+            <div id="clubFeedPresence" class="flex flex-wrap gap-2 text-xs"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">Per-User Feed Output Comparison</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">Click any row to switch viewer</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-[var(--card-border)] text-left text-[var(--muted-foreground)]">
+                  <th class="py-1.5 pr-2">Viewer</th>
+                  <th class="py-1.5 pr-2">repostedBy.fullName</th>
+                  <th class="py-1.5 pr-2">Header Club</th>
+                  <th class="py-1.5 pr-2">viewer.state</th>
+                  <th class="py-1.5">Top-Right UI</th>
+                </tr>
+              </thead>
+              <tbody id="viewerComparisonBody" class="divide-y divide-[var(--card-border)]"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Developer Details (Collapsed by default so Managers stay focused on visual UI) -->
+    <details class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <summary class="flex items-center justify-between cursor-pointer list-none">
+        <span class="text-sm font-bold">Developer Details: Exact API Request &amp; Feed V2 JSON</span>
+        <span class="text-xs text-[var(--muted-foreground)]">Click to expand / collapse</span>
+      </summary>
+      <div class="pt-3 border-t border-[var(--card-border)] grid grid-cols-1 md:grid-cols-2 gap-3">
         <div class="space-y-1">
           <div id="reqJsonTitle" class="text-xs font-semibold text-[var(--muted-foreground)]">POST /feed-posts (Create Post)</div>
           <pre id="reqJson" class="text-xs font-mono p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] overflow-x-auto whitespace-pre"></pre>
         </div>
         <div class="space-y-1">
-          <div class="text-xs font-semibold text-[var(--muted-foreground)]">GET /feed/v2/items (What Viewer Sees)</div>
+          <div id="resJsonTitle" class="text-xs font-semibold text-[var(--muted-foreground)]">GET /feed/v2/items (What Viewer Sees)</div>
           <pre id="resJson" class="text-xs font-mono p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] overflow-x-auto whitespace-pre"></pre>
         </div>
       </div>
-    </section>
+    </details>
 
     <!-- Key Rules Callout -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 text-xs grid grid-cols-1 sm:grid-cols-3 gap-3">
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 text-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
       <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1">
-        <div class="font-bold">1. No Join Required to Repost PUBLIC</div>
-        <p class="text-[var(--muted-foreground)]">Any user can repost a <code>PUBLIC</code> club post without joining the source club. Only <code>COMMUNITY_ONLY</code> posts are blocked (400).</p>
+        <div class="font-bold">1. Regular Post Needs Club Membership</div>
+        <p class="text-[var(--muted-foreground)]">A user <strong>cannot</strong> create a regular post inside a club they have not joined (blocked with <code>403</code>).</p>
       </div>
       <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1">
-        <div class="font-bold">2. Stored in Target, Header = Origin</div>
-        <p class="text-[var(--muted-foreground)]">The repost row lives under the reposter's chosen <code>communityId</code> (e.g. NO1 Club), while the card's <code>community</code> pill shows the original club.</p>
+        <div class="font-bold">2. Public Posts Can Be Reposted Without Joining</div>
+        <p class="text-[var(--muted-foreground)]">Non-members see <code>PUBLIC</code> club posts on their Home Feed and can repost them into any club they belong to.</p>
       </div>
       <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1">
-        <div class="font-bold">3. Per-Viewer Button &amp; "you"</div>
-        <p class="text-[var(--muted-foreground)]"><code>community.viewer.state</code> shows <strong>Visit Club</strong> for club members and <strong>Join</strong> for non-members. <code>repostedBy.fullName</code> is <code>"you"</code> only for the reposter.</p>
+        <div class="font-bold">3. Saved in Target Club, Shows Origin Header</div>
+        <p class="text-[var(--muted-foreground)]">The repost lives inside the reposter's chosen club (e.g. NO1 CLUb), while the post header keeps showing the original club.</p>
+      </div>
+      <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1">
+        <div class="font-bold">4. Personalized CTA &amp; "you"</div>
+        <p class="text-[var(--muted-foreground)]">Top-right shows <strong>Visit Club</strong> for members and <strong>+ Join</strong> for non-members. Only the reposter sees <strong>"reposted by you"</strong>.</p>
       </div>
     </section>
 
@@ -225,8 +283,6 @@
         mandatory: true,
         colorDot: '#e2e8f0',
         noteBg: 'bg-amber-200/95 border-amber-400 text-amber-950',
-        pillBg: 'bg-neutral-800 text-white',
-        sampleAuthor: 'no1_member',
         samplePost: 'Welcome everyone to NO1 CLUb!',
       },
       {
@@ -235,8 +291,6 @@
         mandatory: false,
         colorDot: '#f59e0b',
         noteBg: 'bg-orange-200/95 border-orange-400 text-orange-950',
-        pillBg: 'bg-amber-700 text-white',
-        sampleAuthor: 'userA',
         samplePost: 'Samagra founders meetup this Friday',
       },
       {
@@ -245,8 +299,6 @@
         mandatory: false,
         colorDot: '#f87171',
         noteBg: 'bg-teal-200/95 border-teal-400 text-teal-950',
-        pillBg: 'bg-red-700 text-white',
-        sampleAuthor: 'userD',
         samplePost: 'Scaling Node.js queues & Postgres read replicas',
       },
       {
@@ -255,8 +307,6 @@
         mandatory: false,
         colorDot: '#4ade80',
         noteBg: 'bg-violet-200/95 border-violet-400 text-violet-950',
-        pillBg: 'bg-emerald-700 text-white',
-        sampleAuthor: 'userC',
         samplePost: 'Kochi marine drive itinerary & stay list',
       },
     ];
@@ -271,10 +321,12 @@
 
     let state = {
       mode: 'overview', // overview | non_member_repost | member_repost | sandbox
+      postAuthorId: 'userA',
       reposterId: 'userA',
-      sourceClubId: 'no1', // 'none' | clubId
-      targetClubId: 'no1', // 'none' | clubId
+      sourceClubId: 'samagra', // 'none' | clubId
+      targetClubId: 'no1',     // 'none' | clubId
       viewerId: 'userA',
+      showAdvancedMatrixInRepost: false,
     };
 
     const clubById = (id) => CLUBS.find((c) => c.id === id) || null;
@@ -283,8 +335,7 @@
 
     function getSourceAuthor(sourceClubId, reposterId) {
       if (sourceClubId === 'none') {
-        const other = USERS.find((u) => u.id !== reposterId) || USERS[0];
-        return other;
+        return USERS.find((u) => u.id !== reposterId) || USERS[0];
       }
       if (sourceClubId === 'engineering') return userById('userD');
       if (sourceClubId === 'samagra') return userById('userA');
@@ -295,8 +346,9 @@
     function applyMode(mode) {
       state.mode = mode;
       if (mode === 'overview') {
+        state.postAuthorId = 'userA';
         state.reposterId = 'userA';
-        state.sourceClubId = 'no1';
+        state.sourceClubId = 'samagra';
         state.targetClubId = 'no1';
         state.viewerId = 'userA';
       } else if (mode === 'non_member_repost') {
@@ -310,7 +362,6 @@
         state.targetClubId = 'no1';
         state.viewerId = 'userC';
       } else if (mode === 'sandbox') {
-        // Ensure targetClub is one reposter belongs to (or none)
         const rep = userById(state.reposterId);
         if (state.targetClubId !== 'none' && !rep.clubs.includes(state.targetClubId)) {
           state.targetClubId = 'no1';
@@ -320,12 +371,36 @@
     }
 
     function populateSelects() {
+      const postAuthorSel = document.getElementById('selPostAuthor');
+      const postClubSel = document.getElementById('selPostClub');
+      const overviewViewerSel = document.getElementById('selOverviewViewer');
+
+      postAuthorSel.innerHTML = USERS.map(
+        (u) => `<option value="${u.id}">${u.name} (${u.clubs.map((c) => clubById(c).name).join(', ')})</option>`,
+      ).join('');
+      postAuthorSel.value = state.postAuthorId;
+
+      const pAuthor = userById(state.postAuthorId);
+      postClubSel.innerHTML = CLUBS.map((c) => {
+        const ok = isMember(pAuthor, c.id);
+        return `<option value="${c.id}">${c.name} ${ok ? '(Member — Can Post)' : '(⛔ Not a member — 403)'}</option>`;
+      }).join('');
+      if (!clubById(state.sourceClubId)) state.sourceClubId = 'samagra';
+      postClubSel.value = state.sourceClubId;
+
+      overviewViewerSel.innerHTML = USERS.map(
+        (u) => `<option value="${u.id}">${u.name}${u.id === state.postAuthorId ? ' (Self)' : ''}</option>`,
+      ).join('');
+      overviewViewerSel.value = state.viewerId;
+
       const repSel = document.getElementById('selReposter');
       const srcSel = document.getElementById('selSourceClub');
       const tgtSel = document.getElementById('selTargetClub');
       const viewSel = document.getElementById('selViewer');
 
-      repSel.innerHTML = USERS.map((u) => `<option value="${u.id}">${u.name} (${u.clubs.map((c) => clubById(c).name).join(', ')})</option>`).join('');
+      repSel.innerHTML = USERS.map(
+        (u) => `<option value="${u.id}">${u.name} (${u.clubs.map((c) => clubById(c).name).join(', ')})</option>`,
+      ).join('');
       repSel.value = state.reposterId;
 
       srcSel.innerHTML = [
@@ -363,15 +438,145 @@
       </svg>`;
     }
 
+    function buildSinglePostCardHtml({
+      headerClub,
+      isRepost,
+      reposter,
+      repLabel,
+      displayAuthor,
+      viewer,
+      isHeaderMember,
+      bodyText,
+    }) {
+      const showFollowPill = viewer.id !== displayAuthor.id;
+      return `
+        <div class="bg-white text-[#111827] rounded-xl border border-slate-200 shadow-lg overflow-hidden">
+          ${
+            headerClub
+              ? `
+                <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-slate-100">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="relative w-7 h-7 shrink-0">
+                      <div class="w-7 h-7 rounded-md border border-slate-200 bg-slate-900 flex items-center justify-center shadow-xs">
+                        ${renderGroupIcon(headerClub.colorDot, 16)}
+                      </div>
+                      ${
+                        isRepost
+                          ? `<div
+                              class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-white flex items-center justify-center text-[7px] font-bold text-white"
+                              style="background:${reposter.avatarBg}"
+                              title="Reposted by ${repLabel}"
+                            >${reposter.initials}</div>`
+                          : ''
+                      }
+                    </div>
+                    <div class="min-w-0 leading-tight">
+                      <div class="text-[13px] font-bold text-[#0f766e] truncate">${headerClub.name}</div>
+                      ${
+                        isRepost
+                          ? `<div class="text-[11px] text-slate-500 truncate">
+                              reposted by <span class="font-semibold text-slate-700">${repLabel}</span>
+                            </div>`
+                          : ''
+                      }
+                    </div>
+                  </div>
+                  <div class="shrink-0">
+                    ${
+                      isHeaderMember
+                        ? `<span class="text-[13px] font-bold text-[#0f766e]">Visit Club</span>`
+                        : `<span class="text-[13px] font-bold text-[#0f766e]">+ Join</span>`
+                    }
+                  </div>
+                </div>
+              `
+              : isRepost
+                ? `
+                  <div class="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-slate-100 text-[11px] text-slate-500">
+                    <span class="font-medium">↻ reposted by <strong class="text-slate-700">${repLabel}</strong></span>
+                    <span class="text-slate-400">Home Feed</span>
+                  </div>
+                `
+                : ''
+          }
+
+          <div class="flex items-start justify-between gap-2 px-3.5 pt-3 pb-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div
+                class="w-9 h-9 rounded-full shrink-0 flex items-center justify-center text-xs font-bold text-white ring-2 ring-amber-400/70"
+                style="background:${displayAuthor.avatarBg}"
+              >${displayAuthor.initials}</div>
+              <div class="min-w-0 leading-snug">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[13px] font-bold text-slate-900 truncate">${displayAuthor.name}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide bg-amber-100 text-amber-800 border border-amber-300">GOLD</span>
+                </div>
+                <div class="text-[11px] text-slate-500 truncate">${displayAuthor.role}</div>
+                <div class="flex items-center gap-1 text-[10px] text-slate-400 mt-0.5">
+                  <span>4 mins ago</span>
+                  <span>•</span>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="inline"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                  <span>Public</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 pt-0.5">
+              ${
+                showFollowPill
+                  ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">Following</span>`
+                  : ''
+              }
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="text-slate-400"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+            </div>
+          </div>
+
+          <div class="px-3.5 pb-3 text-[13px] text-slate-900 leading-relaxed">${bodyText}</div>
+
+          <div class="flex items-center justify-between px-3.5 py-2.5 border-t border-slate-100 text-slate-600">
+            <div class="flex items-center gap-5">
+              <span class="inline-flex items-center gap-1">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="9" cy="10" r="0.8" fill="currentColor"/><circle cx="12" cy="10" r="0.8" fill="currentColor"/><circle cx="15" cy="10" r="0.8" fill="currentColor"/></svg>
+              </span>
+              <span class="inline-flex items-center gap-1 ${isRepost ? 'text-slate-800 font-semibold text-xs' : ''}">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+                ${isRepost ? '<span>1</span>' : ''}
+              </span>
+              <span class="inline-flex items-center">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              </span>
+            </div>
+            <span class="inline-flex items-center gap-1 text-xs text-slate-400">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>9</span>
+            </span>
+          </div>
+        </div>
+      `;
+    }
+
     function renderMatrix() {
-      // Top Club Headers
       const headersEl = document.getElementById('clubHeaders');
+      const postAuthor = userById(state.postAuthorId);
+      const overviewClubBlocked = state.mode === 'overview' && !isMember(postAuthor, state.sourceClubId);
+
       headersEl.innerHTML = CLUBS.map((club) => {
+        const isOverviewClub = state.mode === 'overview' && state.sourceClubId === club.id;
         const isSource = state.mode !== 'overview' && state.sourceClubId === club.id;
         const isTarget = state.mode !== 'overview' && state.targetClubId === club.id;
         let ring = 'border-[var(--card-border)] bg-[var(--background)]';
         let tag = '';
-        if (isSource && isTarget) {
+        if (isOverviewClub) {
+          if (overviewClubBlocked) {
+            ring = 'border-rose-500 bg-rose-500/10';
+            tag = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-600 text-white">403 Blocked</span>`;
+          } else {
+            ring = 'border-[var(--primary)] bg-[var(--accent)]';
+            tag = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">Posted Here</span>`;
+          }
+        } else if (isSource && isTarget) {
           ring = 'border-[var(--primary)] bg-[var(--accent)]';
           tag = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">Origin + Target</span>`;
         } else if (isSource) {
@@ -393,32 +598,32 @@
         `;
       }).join('');
 
-      // Rows
       const rowsEl = document.getElementById('matrixRows');
       const reposter = userById(state.reposterId);
-      const headerClubId = state.sourceClubId !== 'none' ? state.sourceClubId : (state.targetClubId !== 'none' ? state.targetClubId : null);
+      const headerClubId =
+        state.sourceClubId !== 'none' ? state.sourceClubId : state.targetClubId !== 'none' ? state.targetClubId : null;
 
       rowsEl.innerHTML = USERS.map((user) => {
         const isViewerRow = user.id === state.viewerId;
+        const isAuthorRow = state.mode === 'overview' && user.id === state.postAuthorId;
         const isReposterRow = user.id === state.reposterId && state.mode !== 'overview';
 
-        // Left side: user's joined clubs in order (custom first, NO1 Club closest to user, matching uploaded chart)
         const orderedClubs = [...user.clubs].sort((a, b) => (a === 'no1' ? 1 : b === 'no1' ? -1 : 0));
-        const leftBadges = orderedClubs.map((cid) => {
-          const c = clubById(cid);
-          return `
-            <div class="flex flex-col items-center gap-0.5 min-w-[46px]" title="${user.name} belongs to ${c.name}">
-              <span class="text-[10px] leading-tight text-[var(--muted-foreground)] whitespace-nowrap">${c.name}</span>
-              ${renderGroupIcon(c.colorDot, 16)}
-            </div>
-          `;
-        }).join('');
+        const leftBadges = orderedClubs
+          .map((cid) => {
+            const c = clubById(cid);
+            return `
+              <div class="flex flex-col items-center gap-0.5 min-w-[46px]" title="${user.name} belongs to ${c.name}">
+                <span class="text-[10px] leading-tight text-[var(--muted-foreground)] whitespace-nowrap">${c.name}</span>
+                ${renderGroupIcon(c.colorDot, 16)}
+              </div>
+            `;
+          })
+          .join('');
 
         const cells = CLUBS.map((club) => {
           const member = isMember(user, club.id);
-          const label = member ? 'Visit Club' : 'Join';
-
-          // Check whether this column is relevant to active repost scenario
+          const label = member ? 'Visit Club' : '+ Join';
           const isTargetCell = state.mode !== 'overview' && state.targetClubId === club.id;
           const isSourceCell = state.mode !== 'overview' && state.sourceClubId === club.id;
 
@@ -427,7 +632,7 @@
 
           if (isTargetCell) {
             const hClub = headerClubId ? clubById(headerClubId) : null;
-            const headerCta = hClub ? (isMember(user, hClub.id) ? 'Visit Club' : 'Join') : null;
+            const headerCta = hClub ? (isMember(user, hClub.id) ? 'Visit Club' : '+ Join') : null;
             const repText = user.id === reposter.id ? 'you' : reposter.name;
             highlightClass = 'ring-2 ring-[var(--primary)]';
             extraBadge = `
@@ -438,8 +643,12 @@
             `;
           } else if (isSourceCell) {
             highlightClass = 'ring-1 ring-amber-600/60';
-          } else if (state.mode === 'overview' && user.id === state.viewerId && state.sourceClubId === club.id) {
-            highlightClass = 'ring-2 ring-[var(--primary)]';
+          } else if (state.mode === 'overview' && state.sourceClubId === club.id) {
+            if (user.id === state.postAuthorId && !member) {
+              highlightClass = 'ring-2 ring-rose-500';
+            } else if (user.id === state.viewerId) {
+              highlightClass = 'ring-2 ring-[var(--primary)]';
+            }
           }
 
           return `
@@ -447,7 +656,13 @@
               <button
                 onclick="selectCell('${user.id}', '${club.id}')"
                 class="w-full min-h-[76px] rounded-lg border p-2 text-center transition cursor-pointer note-shadow flex flex-col justify-center ${club.noteBg} ${highlightClass}"
-                title="Click to inspect feed as ${user.name}"
+                title="${
+                  state.mode === 'overview'
+                    ? member
+                      ? `Post as ${user.name} in ${club.name}`
+                      : `Try posting as ${user.name} in ${club.name} (403 Blocked — Not a member)`
+                    : `Click to inspect feed as ${user.name}`
+                }"
               >
                 <div class="flex items-center justify-center gap-1">
                   <span class="text-xs font-bold">${label}</span>
@@ -463,16 +678,16 @@
 
         return `
           <div class="grid grid-cols-[230px_repeat(4,minmax(100px,1fr))] gap-2.5 py-2.5 items-center ${isViewerRow ? 'bg-[var(--accent)]/60 rounded-lg px-1' : ''}">
-            <!-- Left: Joined Clubs + User -->
             <div onclick="selectViewer('${user.id}')" class="flex items-center justify-end gap-2.5 pr-2 cursor-pointer">
               <div class="flex items-center justify-end gap-2 flex-wrap">${leftBadges}</div>
               <div class="flex flex-col items-center shrink-0 min-w-[54px] p-1.5 rounded-lg border ${isViewerRow ? 'border-[var(--primary)] bg-[var(--background)]' : 'border-transparent'}">
                 ${renderAvatarIcon()}
                 <span class="text-xs font-bold mt-0.5">${user.name}</span>
+                ${isAuthorRow ? '<span class="text-[10px] px-1 rounded bg-emerald-600 text-white font-semibold">Author</span>' : ''}
+                ${isViewerRow && !isAuthorRow && state.mode === 'overview' ? '<span class="text-[10px] px-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Viewer</span>' : ''}
                 ${isReposterRow ? '<span class="text-[10px] px-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Reposter</span>' : ''}
               </div>
             </div>
-            <!-- 4 Club Sticky Note Pins -->
             ${cells}
           </div>
         `;
@@ -481,12 +696,12 @@
 
     function renderScenarioDetails() {
       const reposter = userById(state.reposterId);
+      const postAuthor = userById(state.postAuthorId);
       const sourceClub = state.sourceClubId !== 'none' ? clubById(state.sourceClubId) : null;
       const targetClub = state.targetClubId !== 'none' ? clubById(state.targetClubId) : null;
       const viewer = userById(state.viewerId);
       const originAuthor = getSourceAuthor(state.sourceClubId, state.reposterId);
 
-      // Tabs styling
       document.querySelectorAll('.mode-btn').forEach((btn) => {
         const active = btn.dataset.mode === state.mode;
         btn.className = active
@@ -494,62 +709,198 @@
           : 'mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--accent)] transition cursor-pointer';
       });
 
+      const isRepostMode = state.mode !== 'overview';
+      document.getElementById('overviewControls').classList.toggle('hidden', isRepostMode);
       document.getElementById('sandboxControls').classList.toggle('hidden', state.mode !== 'sandbox');
+      document.getElementById('managerRepostSection').classList.toggle('hidden', !isRepostMode);
+      document.getElementById('matrixToggleBar').classList.toggle('hidden', !isRepostMode);
+      const showMatrixArea = !isRepostMode || state.showAdvancedMatrixInRepost;
+      document.getElementById('matrixAndFlowWrapper').classList.toggle('hidden', !showMatrixArea);
+      document.getElementById('toggleMatrixChevron').textContent = state.showAdvancedMatrixInRepost ? '▲ Collapse' : '▼ Expand';
 
       const repIsSourceMember = sourceClub ? isMember(reposter, sourceClub.id) : true;
       const badgeEl = document.getElementById('scenarioSummaryBadge');
       const bannerEl = document.getElementById('scenarioBanner');
 
-      if (state.mode === 'overview') {
-        badgeEl.textContent = 'Base Feed Matrix (No Repost Highlighted)';
-        bannerEl.innerHTML = `
-          <strong>Base Chart View:</strong> Every user is in <strong>NO1 CLUb</strong> (mandatory), so everyone sees <strong>Visit Club</strong> there.
-          For other <code>PUBLIC</code> clubs (<code>Samagra</code>, <code>Engineering</code>, <code>Trip to Kochi</code>), posts appear in the home feed for all users — club members see <strong>Visit Club</strong>, while non-members see <strong>Join</strong>.
-          Click any mode above (or click any row/note) to see how reposting behaves!
-        `;
+      if (!isRepostMode) {
+        const canPostHere = sourceClub ? isMember(postAuthor, sourceClub.id) : true;
+        if (!canPostHere) {
+          badgeEl.textContent = `403 Blocked (${postAuthor.name} ∉ ${sourceClub.name})`;
+          bannerEl.innerHTML = `
+            <strong>Blocked Post Attempt:</strong> <strong>${postAuthor.name}</strong> is <strong>NOT</strong> a member of <strong>${sourceClub.name}</strong>,
+            so ${postAuthor.name} <strong>cannot post</strong> in ${sourceClub.name} (<code>403 Forbidden</code>).
+            Select a club where ${postAuthor.name} IS a member (or click a <strong>Visit Club</strong> sticky note) to preview how all 5 users see that post.
+          `;
+        } else {
+          badgeEl.textContent = `Regular Post: ${postAuthor.name} → ${sourceClub.name}`;
+          bannerEl.innerHTML = `
+            <strong>${postAuthor.name}</strong> posted in <strong>${sourceClub.name}</strong> (Public).
+            Switch <strong>Viewing as</strong> on the right (or click any user on the left / table row) to compare <strong>${postAuthor.name}'s Self View</strong> vs members (<strong>Visit Club</strong>) and non-members (<strong>+ Join</strong>).
+          `;
+        }
       } else if (!sourceClub) {
         badgeEl.textContent = 'Normal Post Reposted';
         bannerEl.innerHTML = `
           <strong>${reposter.name}</strong> reposted a <strong>normal (non-club) post</strong> by ${originAuthor.name}
           ${targetClub ? `into <strong>${targetClub.name}</strong>` : 'to the <strong>Home Feed</strong>'}.
-          Because the original post had no club, <code>community</code> falls back to ${targetClub ? `<strong>${targetClub.name}</strong>` : '<code>null</code>'}.
         `;
       } else if (!repIsSourceMember) {
         badgeEl.textContent = `Non-Member Repost (${reposter.name} ∉ ${sourceClub.name})`;
         bannerEl.innerHTML = `
-          <strong>Case: Reposting from a club we are NOT a member of.</strong>
-          <strong>${reposter.name}</strong> is <strong>NOT</strong> a member of <strong>${sourceClub.name}</strong>, yet saw ${originAuthor.name}'s <code>PUBLIC</code> post in the Home Feed and reposted it
-          ${targetClub ? `into <strong>${targetClub.name}</strong>` : 'with no target club'}.
-          It saves under ${targetClub ? `<strong>${targetClub.name}</strong>` : 'Home Feed'}, while the card header stays <strong>${sourceClub.name}</strong>!
+          <strong>${reposter.name}</strong> is <strong>NOT</strong> in <strong>${sourceClub.name}</strong>, yet saw ${originAuthor.name}'s public post on Home Feed and reposted it
+          ${targetClub ? `into <strong>${targetClub.name}</strong>` : 'to Home Feed'}.
         `;
       } else {
         badgeEl.textContent = `Member Repost (${reposter.name} ∈ ${sourceClub.name})`;
         bannerEl.innerHTML = `
-          <strong>Case: Reposting from a club we ALREADY belong to.</strong>
-          <strong>${reposter.name}</strong> is already a member of <strong>${sourceClub.name}</strong> and reposted ${originAuthor.name}'s <code>PUBLIC</code> post
-          ${targetClub ? `into <strong>${targetClub.name}</strong>` : 'with no target club'}.
-          Even inside ${targetClub ? `<strong>${targetClub.name}</strong>` : 'Home Feed'}, members of <strong>${sourceClub.name}</strong> see <strong>Visit Club</strong> and non-members still see <strong>Join</strong>!
+          <strong>${reposter.name}</strong> is already a member of <strong>${sourceClub.name}</strong> and reposted ${originAuthor.name}'s post
+          ${targetClub ? `into <strong>${targetClub.name}</strong>` : 'to Home Feed'}.
         `;
       }
 
-      const isRepostMode = state.mode !== 'overview';
       const flowTitleEl = document.getElementById('flowSectionTitle');
       const feedPresenceLabelEl = document.getElementById('clubFeedPresenceLabel');
       const reqJsonTitleEl = document.getElementById('reqJsonTitle');
-
-      // Membership Relation Badge & Flow Steps
+      const resJsonTitleEl = document.getElementById('resJsonTitle');
       const relBadge = document.getElementById('membershipRelationBadge');
+
       const headerClub = isRepostMode ? (sourceClub || targetClub) : sourceClub;
       const viewerIsHeaderMember = headerClub ? isMember(viewer, headerClub.id) : false;
+      const postAuthorIsMember = headerClub ? isMember(postAuthor, headerClub.id) : true;
+      const isBlockedPostAttempt = !isRepostMode && headerClub && !postAuthorIsMember;
+
+      if (isRepostMode) {
+        const mgrRulePill = document.getElementById('managerRulePill');
+        if (!sourceClub) {
+          mgrRulePill.textContent = 'Normal Post Repost';
+          mgrRulePill.className = 'text-xs px-2.5 py-1 rounded-full font-semibold bg-[var(--accent)] text-[var(--foreground)]';
+        } else if (repIsSourceMember) {
+          mgrRulePill.textContent = `${reposter.name} IS already a member of ${sourceClub.name}`;
+          mgrRulePill.className = 'text-xs px-2.5 py-1 rounded-full font-semibold bg-emerald-500/20 text-emerald-300';
+        } else {
+          mgrRulePill.textContent = `${reposter.name} has NOT joined ${sourceClub.name} (Allowed for Public posts!)`;
+          mgrRulePill.className = 'text-xs px-2.5 py-1 rounded-full font-semibold bg-amber-500/20 text-amber-300';
+        }
+
+        document.getElementById('managerStoryCards').innerHTML = `
+          <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--card-border)] space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">1. Original Post</div>
+            <div class="text-sm font-bold">${originAuthor.name} posted in ${sourceClub ? sourceClub.name : 'Home Feed'}</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              Because it is a <strong>Public</strong> post, everyone can see it on their Home Feed — even users outside ${sourceClub ? sourceClub.name : 'any club'}.
+            </p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--card-border)] space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-sky-400">2. Who Reposted &amp; Where</div>
+            <div class="text-sm font-bold">${reposter.name} reposted → ${targetClub ? targetClub.name : 'Home Feed'}</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              ${
+                sourceClub
+                  ? repIsSourceMember
+                    ? `${reposter.name} already belongs to ${sourceClub.name} and shared this into <strong>${targetClub ? targetClub.name : 'Home Feed'}</strong>.`
+                    : `${reposter.name} did <strong>not</strong> need to join ${sourceClub.name} first — the repost saves under <strong>${targetClub ? targetClub.name : 'Home Feed'}</strong> (which ${reposter.name} IS part of).`
+                  : `${reposter.name} reposted this public post into <strong>${targetClub ? targetClub.name : 'Home Feed'}</strong>.`
+              }
+            </p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--card-border)] space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">3. What Appears On Screen</div>
+            <div class="text-sm font-bold">Header stays ${headerClub ? headerClub.name : 'Normal'}</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              The card keeps <strong>${headerClub ? headerClub.name : 'No club'}</strong> at the top so anyone can visit or join the original club, with <strong>"reposted by ${reposter.name}"</strong> right below.
+            </p>
+          </div>
+        `;
+
+        document.getElementById('managerFeedLocations').innerHTML = [
+          `<span class="px-2.5 py-1 rounded-lg border border-emerald-500/50 bg-emerald-500/10 text-emerald-300 font-semibold">✓ Home Feed: Yes</span>`,
+          ...CLUBS.map((c) => {
+            const inFeed = targetClub && targetClub.id === c.id;
+            return inFeed
+              ? `<span class="px-2.5 py-1 rounded-lg border border-emerald-500/50 bg-emerald-500/10 text-emerald-300 font-semibold">✓ ${c.name} Club Page: Yes (Saved Here)</span>`
+              : `<span class="px-2.5 py-1 rounded-lg border border-[var(--card-border)] bg-[var(--background)] text-[var(--muted-foreground)]">✕ ${c.name} Club Page: No</span>`;
+          }),
+        ].join('');
+
+        const perspectives = [
+          {
+            title: `1. ${reposter.name}'s Phone (Reposter)`,
+            subtitle: `Sees "reposted by you"${headerClub ? ` • ${isMember(reposter, headerClub.id) ? 'Visit Club' : '+ Join'}` : ''}`,
+            accent: 'border-sky-500/50',
+            user: reposter,
+          },
+        ];
+        const headerMemberExample = headerClub
+          ? USERS.find((u) => u.id !== reposter.id && isMember(u, headerClub.id))
+          : USERS.find((u) => u.id !== reposter.id);
+        if (headerMemberExample) {
+          perspectives.push({
+            title: `2. ${headerMemberExample.name}'s Phone${headerClub ? ` (${headerClub.name} Member)` : ''}`,
+            subtitle: headerClub ? `Already in ${headerClub.name} → sees "Visit Club"` : `Sees "reposted by ${reposter.name}"`,
+            accent: 'border-emerald-500/50',
+            user: headerMemberExample,
+          });
+        }
+        const headerNonMemberExample = headerClub
+          ? USERS.find((u) => u.id !== reposter.id && !isMember(u, headerClub.id))
+          : null;
+        if (headerNonMemberExample) {
+          perspectives.push({
+            title: `3. ${headerNonMemberExample.name}'s Phone (Not in ${headerClub.name})`,
+            subtitle: `Not a member → sees "+ Join"`,
+            accent: 'border-amber-500/50',
+            user: headerNonMemberExample,
+          });
+        }
+
+        const phoneGrid = document.getElementById('managerPhoneCards');
+        phoneGrid.className =
+          perspectives.length === 2 ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'grid grid-cols-1 md:grid-cols-3 gap-4';
+        phoneGrid.innerHTML = perspectives
+          .map((p) => {
+            const uIsReposter = p.user.id === reposter.id;
+            const uIsHeaderMember = headerClub ? isMember(p.user, headerClub.id) : false;
+            return `
+              <div class="rounded-xl border ${p.accent} bg-[var(--background)] p-3 space-y-2.5">
+                <div class="space-y-0.5">
+                  <div class="text-xs font-bold">${p.title}</div>
+                  <div class="text-[11px] text-[var(--muted-foreground)]">${p.subtitle}</div>
+                </div>
+                ${buildSinglePostCardHtml({
+                  headerClub,
+                  isRepost: true,
+                  reposter,
+                  repLabel: uIsReposter ? 'you' : reposter.name,
+                  displayAuthor: originAuthor,
+                  viewer: p.user,
+                  isHeaderMember: uIsHeaderMember,
+                  bodyText: sourceClub ? sourceClub.samplePost : 'Original post shared from timeline',
+                })}
+              </div>
+            `;
+          })
+          .join('');
+      }
 
       if (!isRepostMode) {
-        flowTitleEl.textContent = 'How Regular Club Post Flows';
-        feedPresenceLabelEl.textContent = 'Which feeds contain this regular post?';
-        reqJsonTitleEl.textContent = 'POST /feed-posts (Create Regular Club Post)';
+        if (isBlockedPostAttempt) {
+          flowTitleEl.textContent = 'Post Permission Blocked (Non-Member)';
+          feedPresenceLabelEl.textContent = 'Where can this post go?';
+          reqJsonTitleEl.textContent = `POST /feed-posts (by ${postAuthor.name} → Blocked)`;
+          resJsonTitleEl.textContent = 'HTTP 403 Forbidden (Error Response)';
+        } else {
+          flowTitleEl.textContent = 'How Regular Club Post Flows';
+          feedPresenceLabelEl.textContent = 'Which feeds contain this regular post?';
+          reqJsonTitleEl.textContent = `POST /feed-posts (by ${postAuthor.name} — Member of ${headerClub ? headerClub.name : 'Home'})`;
+          resJsonTitleEl.textContent = 'GET /feed/v2/items (What Viewer Sees)';
+        }
 
         if (!headerClub) {
           relBadge.textContent = 'Normal Post (No Club)';
           relBadge.className = 'text-xs px-2 py-0.5 rounded-full font-semibold bg-[var(--accent)] text-[var(--foreground)]';
+        } else if (isBlockedPostAttempt) {
+          relBadge.textContent = `${postAuthor.name} is NOT in ${headerClub.name}`;
+          relBadge.className = 'text-xs px-2 py-0.5 rounded-full font-semibold bg-rose-500/20 text-rose-300';
         } else if (viewerIsHeaderMember) {
           relBadge.textContent = `${viewer.name} is a MEMBER of ${headerClub.name}`;
           relBadge.className = 'text-xs px-2 py-0.5 rounded-full font-semibold bg-emerald-500/20 text-emerald-300';
@@ -558,35 +909,58 @@
           relBadge.className = 'text-xs px-2 py-0.5 rounded-full font-semibold bg-amber-500/20 text-amber-300';
         }
 
-        document.getElementById('flowSteps').innerHTML = `
-          <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
-            <span class="font-bold">Step 1 — Author Creates Regular Post:</span>
-            <strong>${originAuthor.name}</strong> posts directly in <strong>${headerClub ? headerClub.name : 'Home Feed'}</strong>
-            with <code>visibility = PUBLIC</code> (no <code>sharedPostId</code>).
-          </div>
-          <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
-            <span class="font-bold">Step 2 — Stored &amp; Distributed:</span>
-            Appears inside <strong>${headerClub ? headerClub.name : 'Home'}</strong> and every user's <code>GET /feed/v2/items</code> Home Feed because it is <code>PUBLIC</code>.
-          </div>
-          <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
-            <span class="font-bold">Step 3 — Rendered Card (${viewer.name}):</span>
-            No <code>repostedBy</code> header line or badge. Top-right shows
-            <strong>${headerClub ? (viewerIsHeaderMember ? 'Visit Club' : 'Join') : '—'}</strong>
-            based on whether ${viewer.name} is a member of <strong>${headerClub ? headerClub.name : 'the club'}</strong>.
-          </div>
-        `;
-
-        document.getElementById('clubFeedPresence').innerHTML = [
-          `<span class="px-2 py-1 rounded-md border border-emerald-500/50 bg-emerald-500/10 font-medium">Home Feed (GET /feed/v2/items): Yes (PUBLIC)</span>`,
-          ...CLUBS.map((c) => {
-            const inFeed = headerClub && headerClub.id === c.id;
-            return `<span class="px-2 py-1 rounded-md border ${inFeed ? 'border-emerald-500/50 bg-emerald-500/10 font-semibold' : 'border-[var(--card-border)] bg-[var(--background)] text-[var(--muted-foreground)]'}">
-              ${c.name} Feed: ${inFeed ? 'Yes (stored here)' : 'No'}
-            </span>`;
-          }),
-        ].join('');
+        if (isBlockedPostAttempt) {
+          document.getElementById('flowSteps').innerHTML = `
+            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+              <span class="font-bold">Step 1 — ${postAuthor.name} Tries to Post in ${headerClub.name}:</span>
+              Sends <code>POST /feed-posts</code> with <code>communityId = ${headerClub.name}</code>.
+            </div>
+            <div class="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-200">
+              <span class="font-bold">Step 2 — Blocked by assertCanPost (403):</span>
+              ${postAuthor.name} is <strong>NOT</strong> a member of <strong>${headerClub.name}</strong>, so the backend rejects it with <code>"Join this club to post in it"</code>.
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+              <span class="font-bold">Step 3 — What ${postAuthor.name} Can Do Instead:</span>
+              Either <strong>Join</strong> ${headerClub.name} first to post there, or view/repost another member's <code>PUBLIC</code> ${headerClub.name} post into a club ${postAuthor.name} belongs to.
+            </div>
+          `;
+          document.getElementById('clubFeedPresence').innerHTML = `
+            <span class="px-2 py-1 rounded-md border border-rose-500/50 bg-rose-500/10 text-rose-300 font-semibold">
+              Not Created (403 Forbidden — no row saved in ${headerClub.name})
+            </span>
+          `;
+        } else {
+          const isSelfView = viewer.id === postAuthor.id;
+          document.getElementById('flowSteps').innerHTML = `
+            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+              <span class="font-bold">Step 1 — ${postAuthor.name} Creates Regular Post:</span>
+              <strong>${postAuthor.name}</strong> (a member of <strong>${headerClub ? headerClub.name : 'Home Feed'}</strong>) posts directly
+              with <code>visibility = PUBLIC</code> (no <code>sharedPostId</code>).
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+              <span class="font-bold">Step 2 — Distributed to Feeds:</span>
+              Appears inside <strong>${headerClub ? headerClub.name : 'Home'}</strong> and every user's <code>GET /feed/v2/items</code> Home Feed because it is <code>PUBLIC</code>.
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+              <span class="font-bold">Step 3 — Feed Card (${viewer.name}${isSelfView ? ' — Self' : ''}):</span>
+              No <code>repostedBy</code> header line or badge. Top-right shows
+              <strong>${headerClub ? (viewerIsHeaderMember ? 'Visit Club' : '+ Join') : '—'}</strong>
+              (${isSelfView ? 'Self view hides Follow button' : viewerIsHeaderMember ? 'fellow member view' : 'non-member sees + Join CTA'}).
+            </div>
+          `;
+          document.getElementById('clubFeedPresence').innerHTML = [
+            `<span class="px-2 py-1 rounded-md border border-emerald-500/50 bg-emerald-500/10 font-medium">Home Feed (GET /feed/v2/items): Yes (PUBLIC)</span>`,
+            ...CLUBS.map((c) => {
+              const inFeed = headerClub && headerClub.id === c.id;
+              return `<span class="px-2 py-1 rounded-md border ${inFeed ? 'border-emerald-500/50 bg-emerald-500/10 font-semibold' : 'border-[var(--card-border)] bg-[var(--background)] text-[var(--muted-foreground)]'}">
+                ${c.name} Feed: ${inFeed ? 'Yes (stored here)' : 'No'}
+              </span>`;
+            }),
+          ].join('');
+        }
       } else {
-        flowTitleEl.textContent = 'How This Repost Flows (Storage vs Display)';
+        resJsonTitleEl.textContent = 'GET /feed/v2/items (What Viewer Sees)';
+        flowTitleEl.textContent = 'Technical Flow (Storage vs Display)';
         feedPresenceLabelEl.textContent = 'Which club feeds contain this repost?';
         reqJsonTitleEl.textContent = 'POST /feed-posts (Create Repost)';
 
@@ -611,17 +985,15 @@
             <span class="font-bold">Step 2 — ${reposter.name} Reposts:</span>
             Calls <code>POST /feed-posts</code> with <code>sharedPostId</code>
             ${targetClub ? `and <code>communityId = ${targetClub.name}</code>` : '(no <code>communityId</code>)'}.
-            Allowed even though ${reposter.name} ${repIsSourceMember ? 'is' : 'is NOT'} in ${sourceClub ? sourceClub.name : 'a club'}.
           </div>
           <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
             <span class="font-bold">Step 3 — Rendered Card:</span>
             <code>author</code> stays <strong>${originAuthor.name}</strong>,
-            <code>repostedBy</code> is <strong>${reposter.name}</strong> (shows <code>"you"</code> when viewed by ${reposter.name}),
+            <code>repostedBy</code> is <strong>${reposter.name}</strong> (or <code>"you"</code>),
             and <code>community</code> shows <strong>${headerClub ? headerClub.name : 'null'}</strong>.
           </div>
         `;
 
-        // Club feeds containing this repost
         document.getElementById('clubFeedPresence').innerHTML = [
           `<span class="px-2 py-1 rounded-md border border-emerald-500/50 bg-emerald-500/10 font-medium">Home Feed (GET /feed/v2/items): Yes (PUBLIC)</span>`,
           ...CLUBS.map((c) => {
@@ -633,186 +1005,110 @@
         ].join('');
       }
 
-      // Viewer quick pills
+      const activeAuthorId = isRepostMode ? originAuthor.id : postAuthor.id;
       document.getElementById('viewerQuickPills').innerHTML = USERS.map((u) => {
         const active = u.id === state.viewerId;
+        const selfSuffix = !isRepostMode && u.id === activeAuthorId ? ' (Self)' : '';
         return `<button onclick="selectViewer('${u.id}')" class="px-2 py-1 rounded-md text-xs font-semibold border cursor-pointer ${
           active
             ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]'
             : 'border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)]'
-        }">${u.name}</button>`;
+        }">${u.name}${selfSuffix}</button>`;
       }).join('');
 
-      // Rendered Mobile Single-Post UI Mockup (matching app screenshot)
+      const displayAuthor = isRepostMode ? originAuthor : postAuthor;
       const viewerIsReposter = viewer.id === reposter.id;
       const repLabel = viewerIsReposter ? 'you' : reposter.name;
-      const showFollowPill = viewer.id !== originAuthor.id;
 
-      document.getElementById('feedCardPreview').innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--muted-foreground)] px-0.5">
-          <span>Preview as <strong class="text-[var(--foreground)]">${viewer.name}</strong>${isRepostMode ? ' (repost card)' : ' (original club post)'}</span>
-          <span>Row stored in: <strong class="text-[var(--foreground)]">${
-            isRepostMode
-              ? targetClub
-                ? targetClub.name
-                : 'Home Feed (no club)'
-              : headerClub
-                ? headerClub.name
-                : 'Home Feed'
-          }</strong></span>
-        </div>
-
-        <!-- White Mobile Feed Card (1:1 app single post UI) -->
-        <div class="bg-white text-[#111827] rounded-xl border border-slate-200 shadow-lg overflow-hidden">
-          <!-- Card Club + Optional Reposter Header -->
-          ${
-            headerClub
-              ? `
-                <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-slate-100">
-                  <div class="flex items-center gap-2.5 min-w-0">
-                    <!-- Club Icon (+ Mini Reposter Avatar Badge only on reposts) -->
-                    <div class="relative w-7 h-7 shrink-0">
-                      <div class="w-7 h-7 rounded-md border border-slate-200 bg-slate-900 flex items-center justify-center shadow-xs">
-                        ${renderGroupIcon(headerClub.colorDot, 16)}
-                      </div>
-                      ${
-                        isRepostMode
-                          ? `<div
-                              class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-white flex items-center justify-center text-[7px] font-bold text-white"
-                              style="background:${reposter.avatarBg}"
-                              title="Reposted by ${repLabel}"
-                            >${reposter.initials}</div>`
-                          : ''
-                      }
-                    </div>
-
-                    <!-- Club Name (+ reposted by line when reposted) -->
-                    <div class="min-w-0 leading-tight">
-                      <div class="text-[13px] font-bold text-[#0f766e] truncate">${headerClub.name}</div>
-                      ${
-                        isRepostMode
-                          ? `<div class="text-[11px] text-slate-500 truncate">
-                              reposted by <span class="font-semibold text-slate-700">${repLabel}</span>
-                            </div>`
-                          : ''
-                      }
-                    </div>
-                  </div>
-
-                  <!-- Top-Right Visit Club / Join State -->
-                  <div class="shrink-0">
-                    ${
-                      viewerIsHeaderMember
-                        ? `<span class="text-[13px] font-bold text-[#0f766e]">Visit Club</span>`
-                        : `<span class="inline-flex items-center px-3 py-1 rounded-full text-[12px] font-bold bg-[#0f766e] text-white">Join</span>`
-                    }
-                  </div>
-                </div>
-              `
-              : isRepostMode
-                ? `
-                  <div class="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-slate-100 text-[11px] text-slate-500">
-                    <span class="font-medium">↻ reposted by <strong class="text-slate-700">${repLabel}</strong></span>
-                    <span class="text-slate-400">No club (community: null)</span>
-                  </div>
-                `
-                : ''
-          }
-
-          <!-- Original Author Row -->
-          <div class="flex items-start justify-between gap-2 px-3.5 pt-3 pb-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div
-                class="w-9 h-9 rounded-full shrink-0 flex items-center justify-center text-xs font-bold text-white ring-2 ring-amber-400/70"
-                style="background:${originAuthor.avatarBg}"
-              >${originAuthor.initials}</div>
-
-              <div class="min-w-0 leading-snug">
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[13px] font-bold text-slate-900 truncate">${originAuthor.name}</span>
-                  <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide bg-amber-100 text-amber-800 border border-amber-300">GOLD</span>
-                </div>
-                <div class="text-[11px] text-slate-500 truncate">${originAuthor.role}</div>
-                <div class="flex items-center gap-1 text-[10px] text-slate-400 mt-0.5">
-                  <span>4 mins ago</span>
-                  <span>•</span>
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="inline"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                  <span>Public</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="flex items-center gap-2 shrink-0 pt-0.5">
-              ${
-                showFollowPill
-                  ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">Following</span>`
-                  : ''
-              }
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="text-slate-400"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
-            </div>
+      if (isBlockedPostAttempt) {
+        const validMember = getSourceAuthor(headerClub.id, postAuthor.id);
+        document.getElementById('feedCardPreview').innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--muted-foreground)] px-0.5">
+            <span>Post Attempt: <strong class="text-[var(--foreground)]">${postAuthor.name}</strong> → <strong>${headerClub.name}</strong></span>
+            <span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-semibold">403 Blocked</span>
           </div>
 
-          <!-- Post Body -->
-          <div class="px-3.5 pb-3 text-[13px] text-slate-900 leading-relaxed">
-            ${sourceClub ? sourceClub.samplePost : 'Original post shared from timeline'}
-          </div>
-
-          <!-- Action Bar (Like, Comment, Repost, WhatsApp, Views) -->
-          <div class="flex items-center justify-between px-3.5 py-2.5 border-t border-slate-100 text-slate-600">
-            <div class="flex items-center gap-5">
-              <!-- Like -->
-              <span class="inline-flex items-center gap-1">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
-              </span>
-              <!-- Comment -->
-              <span class="inline-flex items-center gap-1">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="9" cy="10" r="0.8" fill="currentColor"/><circle cx="12" cy="10" r="0.8" fill="currentColor"/><circle cx="15" cy="10" r="0.8" fill="currentColor"/></svg>
-              </span>
-              <!-- Repost -->
-              <span class="inline-flex items-center gap-1 text-slate-800 font-semibold text-xs">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
-                <span>1</span>
-              </span>
-              <!-- WhatsApp / Share -->
-              <span class="inline-flex items-center">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-              </span>
+          <div class="rounded-xl border border-rose-500/50 bg-rose-950/35 p-4 space-y-3 text-center">
+            <div class="mx-auto w-11 h-11 rounded-full bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-300">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
             </div>
-
-            <!-- Views -->
-            <span class="inline-flex items-center gap-1 text-xs text-slate-400">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-              <span>9</span>
-            </span>
+            <div class="space-y-1">
+              <div class="text-sm font-bold text-rose-200">${postAuthor.name} cannot post in ${headerClub.name}</div>
+              <p class="text-xs text-rose-200/80 leading-relaxed">
+                You cannot post in a club you are not a part of.
+              </p>
+            </div>
+            <div class="inline-block px-2.5 py-1 rounded-md bg-black/30 border border-rose-500/30 font-mono text-[11px] text-rose-300">
+              403 Forbidden: "Join this club to post in it"
+            </div>
+            <div class="pt-1">
+              <button
+                onclick="previewMemberPostAsViewer('${validMember.id}', '${headerClub.id}', '${postAuthor.id}')"
+                class="w-full px-3 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-[var(--foreground)] transition cursor-pointer"
+              >
+                Or see ${validMember.name}'s ${headerClub.name} post in ${postAuthor.name}'s feed (+ Join) →
+              </button>
+            </div>
           </div>
-        </div>
-      `;
+        `;
+      } else {
+        document.getElementById('feedCardPreview').innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--muted-foreground)] px-0.5">
+            <span>Viewing as: <strong class="text-[var(--foreground)]">${viewer.name}${!isRepostMode && viewer.id === displayAuthor.id ? ' (Self)' : ''}</strong></span>
+            <span>Posted by: <strong class="text-[var(--foreground)]">${displayAuthor.name}</strong> in <strong>${
+              isRepostMode
+                ? targetClub
+                  ? targetClub.name
+                  : 'Home Feed'
+                : headerClub
+                  ? headerClub.name
+                  : 'Home Feed'
+            }</strong></span>
+          </div>
+          ${buildSinglePostCardHtml({
+            headerClub,
+            isRepost: isRepostMode,
+            reposter,
+            repLabel,
+            displayAuthor,
+            viewer,
+            isHeaderMember: viewerIsHeaderMember,
+            bodyText: sourceClub ? sourceClub.samplePost : 'Original post shared from timeline',
+          })}
+        `;
+      }
 
-      // Comparison Table across all 5 users
-      document.getElementById('viewerComparisonBody').innerHTML = USERS.map((u) => {
-        const isSelf = isRepostMode && u.id === reposter.id;
-        const hMember = headerClub ? isMember(u, headerClub.id) : false;
-        const rowActive = u.id === viewer.id;
-        return `
-          <tr onclick="selectViewer('${u.id}')" class="cursor-pointer ${rowActive ? 'bg-[var(--accent)]/60 font-semibold' : 'hover:bg-[var(--accent)]/30'}">
-            <td class="py-1.5 pr-2">${u.name}${isSelf ? ' (Reposter)' : ''}</td>
-            <td class="py-1.5 pr-2 font-mono">${isRepostMode ? (isSelf ? '"you"' : `"${reposter.name}"`) : 'null'}</td>
-            <td class="py-1.5 pr-2">${headerClub ? headerClub.name : 'null'}</td>
-            <td class="py-1.5 pr-2 font-mono">${headerClub ? (hMember ? 'MEMBER' : 'NONE') : '—'}</td>
-            <td class="py-1.5">
-              ${
-                headerClub
-                  ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                      hMember ? 'bg-emerald-600 text-white' : 'bg-[#0f766e] text-white'
-                    }">${hMember ? 'Visit Club' : 'Join'}</span>`
-                  : '—'
-              }
+      document.getElementById('viewerComparisonBody').innerHTML = isBlockedPostAttempt
+        ? `
+          <tr>
+            <td colspan="5" class="py-3 text-center text-rose-300 font-medium">
+              No feed item created — <strong>${postAuthor.name}</strong> is not a member of <strong>${headerClub.name}</strong> (403 Forbidden).
             </td>
           </tr>
-        `;
-      }).join('');
+        `
+        : USERS.map((u) => {
+            const isSelf = isRepostMode ? u.id === reposter.id : u.id === postAuthor.id;
+            const hMember = headerClub ? isMember(u, headerClub.id) : false;
+            const rowActive = u.id === viewer.id;
+            return `
+              <tr onclick="selectViewer('${u.id}')" class="cursor-pointer ${rowActive ? 'bg-[var(--accent)]/60 font-semibold' : 'hover:bg-[var(--accent)]/30'}">
+                <td class="py-1.5 pr-2">${u.name}${isSelf ? (isRepostMode ? ' (Reposter)' : ' (Self)') : ''}</td>
+                <td class="py-1.5 pr-2 font-mono">${isRepostMode ? (isSelf ? '"you"' : `"${reposter.name}"`) : 'null'}</td>
+                <td class="py-1.5 pr-2">${headerClub ? headerClub.name : 'null'}</td>
+                <td class="py-1.5 pr-2 font-mono">${headerClub ? (hMember ? 'MEMBER' : 'NONE') : '—'}</td>
+                <td class="py-1.5">
+                  ${
+                    headerClub
+                      ? `<span class="text-xs font-bold ${hMember ? 'text-emerald-400' : 'text-teal-300'}">${
+                          hMember ? 'Visit Club' : '+ Join'
+                        }</span>`
+                      : '—'
+                  }
+                </td>
+              </tr>
+            `;
+          }).join('');
 
-      // API JSON Previews
       const reqPayload = isRepostMode
         ? {
             sharedPostId: sourceClub ? `${sourceClub.id}-post-1` : 'normal-post-1',
@@ -832,34 +1128,40 @@
                 }
               : {}),
           };
-      const resPayload = {
-        kind: 'item',
-        id: isRepostMode ? 'repost-new-id' : `${headerClub ? headerClub.id : 'normal'}-post-1`,
-        type: 'post',
-        payload: {
-          author: { userId: originAuthor.id, fullName: originAuthor.name },
-          ...(isRepostMode
-            ? {
-                repostedBy: { userId: reposter.id, fullName: repLabel },
-                shareType: 'repost',
-                isShared: true,
-              }
-            : {
-                isShared: false,
-              }),
-          community: headerClub
-            ? {
-                id: `${headerClub.id}-club-uuid`,
-                name: headerClub.name,
-                type: 'PUBLIC',
-                viewer: {
-                  state: viewerIsHeaderMember ? 'MEMBER' : 'NONE',
-                  role: viewerIsHeaderMember ? 'MEMBER' : null,
-                },
-              }
-            : null,
-        },
-      };
+      const resPayload = isBlockedPostAttempt
+        ? {
+            statusCode: 403,
+            message: 'Join this club to post in it',
+            error: 'Forbidden',
+          }
+        : {
+            kind: 'item',
+            id: isRepostMode ? 'repost-new-id' : `${headerClub ? headerClub.id : 'normal'}-post-1`,
+            type: 'post',
+            payload: {
+              author: { userId: displayAuthor.id, fullName: displayAuthor.name },
+              ...(isRepostMode
+                ? {
+                    repostedBy: { userId: reposter.id, fullName: repLabel },
+                    shareType: 'repost',
+                    isShared: true,
+                  }
+                : {
+                    isShared: false,
+                  }),
+              community: headerClub
+                ? {
+                    id: `${headerClub.id}-club-uuid`,
+                    name: headerClub.name,
+                    type: 'PUBLIC',
+                    viewer: {
+                      state: viewerIsHeaderMember ? 'MEMBER' : 'NONE',
+                      role: viewerIsHeaderMember ? 'MEMBER' : null,
+                    },
+                  }
+                : null,
+            },
+          };
       document.getElementById('reqJson').textContent = JSON.stringify(reqPayload, null, 2);
       document.getElementById('resJson').textContent = JSON.stringify(resPayload, null, 2);
     }
@@ -870,21 +1172,51 @@
       renderScenarioDetails();
     }
 
+    window.previewMemberPostAsViewer = (authorId, clubId, viewerId) => {
+      state.postAuthorId = authorId;
+      state.sourceClubId = clubId;
+      state.viewerId = viewerId;
+      render();
+    };
+
     window.selectViewer = (uid) => {
       state.viewerId = uid;
       render();
     };
 
     window.selectCell = (uid, cid) => {
-      state.viewerId = uid;
-      if (state.mode === 'sandbox' || state.mode === 'overview') {
+      if (state.mode === 'overview') {
+        state.postAuthorId = uid;
         state.sourceClubId = cid;
+        state.viewerId = uid;
+      } else {
+        state.viewerId = uid;
+        if (state.mode === 'sandbox') {
+          state.sourceClubId = cid;
+        }
       }
       render();
     };
 
+    document.getElementById('toggleMatrixBtn').addEventListener('click', () => {
+      state.showAdvancedMatrixInRepost = !state.showAdvancedMatrixInRepost;
+      render();
+    });
     document.querySelectorAll('.mode-btn').forEach((btn) => {
       btn.addEventListener('click', () => applyMode(btn.dataset.mode));
+    });
+    document.getElementById('selPostAuthor').addEventListener('change', (e) => {
+      state.postAuthorId = e.target.value;
+      state.viewerId = e.target.value;
+      render();
+    });
+    document.getElementById('selPostClub').addEventListener('change', (e) => {
+      state.sourceClubId = e.target.value;
+      render();
+    });
+    document.getElementById('selOverviewViewer').addEventListener('change', (e) => {
+      state.viewerId = e.target.value;
+      render();
     });
     document.getElementById('selReposter').addEventListener('change', (e) => {
       state.reposterId = e.target.value;
